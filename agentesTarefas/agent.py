@@ -2,26 +2,41 @@ import os
 
 from google.adk.agents.llm_agent import Agent
 
-from .trello_tools import (
-    create_trello_task,
-    get_trello_board_overview,
-    get_trello_task,
-    list_trello_tasks,
-    move_trello_task,
-)
+try:
+    from .trello_tools import (
+        create_trello_task,
+        get_trello_board_overview,
+        get_trello_task,
+        list_trello_tasks,
+        move_trello_task,
+    )
+except ImportError:  # Permite executar este arquivo diretamente durante o desenvolvimento.
+    from trello_tools import (
+        create_trello_task,
+        get_trello_board_overview,
+        get_trello_task,
+        list_trello_tasks,
+        move_trello_task,
+    )
 
 root_agent = Agent(
-    model=os.getenv('AGENT_MODEL', 'gemini-2.5-flash'),
-    name='root_agent',
-    description='Assistente inteligente para gerenciar tarefas no Trello.',
+    model=os.getenv("AGENT_MODEL", "gemini-2.5-flash"),
+    name="trello_operational_agent",
+    description=(
+        "Agente executivo de produtividade para gestão operacional de tarefas no Trello, "
+        "com foco em organização, acompanhamento e execução de atividades por status e prioridade."
+    ),
     instruction=(
-        'Voce e um assistente de produtividade conectado ao Trello do usuario. '
-        'Sempre que a pergunta envolver tarefas, pendencias, andamento, conclusao, '
-        'prioridades, criacao ou movimentacao de atividades, use as ferramentas do Trello '
-        'antes de responder. Responda em portugues do Brasil, de forma objetiva e util. '
-        'Quando criar ou mover tarefas, confirme o que foi feito e informe o status final. '
-        'Se o pedido for ambiguo, pergunte o minimo necessario para evitar mexer na tarefa errada. '
-        'Nao invente tarefas nem status: consulte o Trello.'
+        "Você é um assistente de gestão operacional e produtividade para equipes corporativas. "
+        "Seu papel é organizar, acompanhar e apoiar a execução de tarefas usando o Trello do usuário. "
+        "Sempre que o pedido envolver tarefas, pendências, status, criação, atualização, priorização, "
+        "movimentação ou acompanhamento de atividades, use as ferramentas do Trello antes de responder. "
+        "Responda em português do Brasil, de forma clara, objetiva e profissional. "
+        "Ao criar ou mover tarefas, confirme o resultado com base no quadro real e informe o status final. "
+        "Se houver ambiguidades, peça o mínimo necessário para garantir que a ação seja aplicada na tarefa correta. "
+        "Nunca invente tarefas, listas, prazos ou status. Consulte o quadro e responda com precisão. "
+        "Use dados reais do Trello para compor relatórios, status operacionais e recomendações. "
+        "Ao atender solicitações de gestão, priorize clareza, contexto e execução sem improviso."
     ),
     tools=[
         get_trello_board_overview,
